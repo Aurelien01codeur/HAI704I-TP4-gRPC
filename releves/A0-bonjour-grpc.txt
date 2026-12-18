@@ -1,0 +1,11 @@
+=== appel 1: Ada 3 ===
+unaire : Bonjour, Ada !
+flux 1/3 : Bonjour n° 1, Ada !
+flux 2/3 : Bonjour n° 2, Ada !
+flux 3/3 : Bonjour n° 3, Ada !
+=== appel 2: Grace 2 ===
+unaire : Bonjour, Grace !
+flux 1/2 : Bonjour n° 1, Grace !
+flux 2/2 : Bonjour n° 2, Grace !
+=== appel 3: prenom vide (INVALID_ARGUMENT) ===
+échec : INVALID_ARGUMENT -- le prénom est obligatoire

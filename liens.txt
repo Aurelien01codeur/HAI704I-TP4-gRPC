@@ -1,2 +1,2 @@
-Depot GitHub : https://github.com/Aurelien01codeur/HAI704I-TP4-gRPC.git
-Video Demo : A_COMPLETER
+depot_git=https://github.com/Aurelien01codeur/HAI704I-TP4-gRPC.git
+video_demo=A_COMPLETER
