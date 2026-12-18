@@ -40,6 +40,7 @@ message OffreResume {
   int32 nombre_lits = 7;
   Montant tarif_partenaire = 8;
   bool photo_disponible = 9;
+  optional bool petit_dejeuner_inclus = 10;
 }
 
 message RechercherOffresResponse {

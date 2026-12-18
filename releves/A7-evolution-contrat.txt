@@ -1,0 +1,12 @@
+=== A7.1 Ajout champ optionnel (compatible) ===
+Champ ajoute : optional bool petit_dejeuner_inclus (nouveau tag libre, sans toucher aux tags existants)
+Effet agence existante : protobuf ignore les champs inconnus (unknown fields) sans erreur.
+
+=== A7.2 Cas cassants (analyse sur copie /tmp/hotel_casse_a7.proto) ===
+- Changement de numero de champ : l'ancien client ne lit plus la valeur (champ vide/defaut) ou la mappe vers un autre champ -> casse silencieuse.
+- Changement de type incompatible (ex. int64 -> string/bytes) : echec de deserialisation (WIRETYPE / INVALID_PROTOCOL_BUFFER).
+
+=== A7.3 Regles d'evolution ===
+- Ne jamais reutiliser ou modifier le numero d'un champ existant (utiliser reserved).
+- Ne jamais changer le type d'un champ de facon incompatible.
+- Ajouter uniquement des champs optionnels / nouveaux tags.
