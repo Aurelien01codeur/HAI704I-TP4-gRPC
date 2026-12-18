@@ -9,3 +9,35 @@ flux 1/2 : Bonjour n° 1, Grace !
 flux 2/2 : Bonjour n° 2, Grace !
 === appel 3: prenom vide (INVALID_ARGUMENT) ===
 échec : INVALID_ARGUMENT -- le prénom est obligatoire
+[ERROR] Failed to execute goal org.codehaus.mojo:exec-maven-plugin:3.7.0:java (client): Goal requires a project to execute but there is no POM in this directory (/home/etudiant/HAI704I-TP4-gRPC/repo). Please verify you invoked Maven from the correct directory. -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MissingProjectException
+[ERROR] Failed to execute goal org.codehaus.mojo:exec-maven-plugin:3.7.0:java (client): Goal requires a project to execute but there is no POM in this directory (/home/etudiant/HAI704I-TP4-gRPC/repo). Please verify you invoked Maven from the correct directory. -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MissingProjectException
+=== A0.1 : contrat et reflexion (bonjour-grpc) ===
+5:syntax = "proto3";
+7:package hai704i.bonjour.v1;
+9:option java_multiple_files = true;
+10:option java_package = "hai704i.bonjour.contrat";
+13:service Accueil {
+21:message SaluerRequete {
+25:message SaluerPlusieursFoisRequete {
+31:message SaluerReponse {
+--- verification compilation / classes ---
+test-compile: OK
+=== A0.2.3 : statuts d'erreur ===
+unaire : Bonjour, 1 !
+flux 1/3 : Bonjour n° 1, 1 !
+flux 2/3 : Bonjour n° 2, 1 !
+flux 3/3 : Bonjour n° 3, 1 !
+NOT_FOUND : ressource ou identifiant absent -> ne pas réessayer, signaler l'absence
+UNAVAILABLE : serveur arrêté ou injoignable -> repli / délai borné / réessai prudent
