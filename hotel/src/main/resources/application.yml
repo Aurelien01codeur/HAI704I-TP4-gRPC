@@ -6,11 +6,28 @@ spring:
       port: ${HOTEL_GRPC_PORT:9091}
       reflection:
         enabled: true
-
+  datasource:
+    url: jdbc:h2:file:./data/hotel-${HOTEL_CODE:H1};AUTO_SERVER=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
 hotel:
-  code: H1
+  code: ${HOTEL_CODE:H1}
   nom: Hotel du Soleil
   ville: Montpellier
   etoiles: 4
   tarif-base-centimes: 12000
   devise: EUR
+  partenaires:
+    - code: AG1
+      secret: secret-ag1-demo
+      pourcentage-tarif: 90
+      autorise-reservation: true
+    - code: AG2
+      secret: secret-ag2-demo
+      pourcentage-tarif: 105
+      autorise-reservation: true
