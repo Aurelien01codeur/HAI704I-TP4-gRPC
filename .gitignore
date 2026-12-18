@@ -1,0 +1,16 @@
+target/
+*/target/
+donnees/
+*/donnees/
+*.mv.db
+*.trace.db
+*.class
+*.jar
+*.iml
+*.pem
+*.key
+*.p12
+*.jks
+*.pdf
+*.zip
+.DS_Store
