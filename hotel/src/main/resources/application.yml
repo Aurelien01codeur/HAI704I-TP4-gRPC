@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: tp4-hotel
+  grpc:
+    server:
+      port: ${HOTEL_GRPC_PORT:9091}
+      reflection:
+        enabled: true
+
+hotel:
+  code: H1
+  nom: Hotel du Soleil
+  ville: Montpellier
+  etoiles: 4
+  tarif-base-centimes: 12000
+  devise: EUR

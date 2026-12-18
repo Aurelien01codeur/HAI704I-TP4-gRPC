@@ -51,6 +51,7 @@ Chaque création de réservation porte `id_requete` (associée à l'identité d'
 - **Écart Maven constaté :** `io.github.ascopes:protobuf-maven-plugin:5.1.12` nécessitait l'héritage du parent multi-modules Spring Boot `4.1.3` (`pom.xml` racine) pour résoudre la configuration `protoc`.
 
 ## 4. Implémentation et relevés (A2–A7)
+- **A2 (hôtel gRPC) :** module `tp4-hotel` compilé et démarré sur ports configurables (`9091`, `9092`) avec réflexion activée ; `TelechargerPhoto` en flux binaire typé (`image/png`, pas de base64 dans le contrat). Écart provisoire : contrôle d'identité/tarifs partenaires et persistance JPA/H2 reportés à A3.
 *À compléter au fil des étapes (`A3`, `A4`, `A7`).*
 
 ## 5. Synthèse et regard critique
