@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package hai704i.agence.v1;
+
+option java_multiple_files = true;
+option java_package = "fr.umontpellier.hai704i.agence.contrat.v1";
+
+service AgenceService {
+  rpc RechercherOffres(ChercherOffresRequest) returns (stream EvenementRecherche);
+  rpc ConsulterOffre(ConsulterOffreAgenceRequest) returns (ConsulterOffreAgenceResponse);
+  rpc Reserver(ReserverAgenceRequest) returns (ReserverAgenceResponse);
+  rpc Annuler(AnnulerAgenceRequest) returns (AnnulerAgenceResponse);
+}
+
+message ChercherOffresRequest {
+  string ville = 1;
+  string date_arrivee = 2;
+  string date_depart = 3;
+  int32 personnes = 4;
+  optional int64 prix_max_centimes = 5;
+}
+
+message OffreAgence {
+  string cle_offre = 1;
+  string code_agence = 2;
+  string code_hotel = 3;
+  string identifiant_offre_hotel = 4;
+  string nom_hotel = 5;
+  string ville = 6;
+  int32 etoiles = 7;
+  string type_chambre = 8;
+  int32 nombre_lits = 9;
+  int64 prix_total_centimes = 10;
+  string devise = 11;
+  bool photo_disponible = 12;
+}
+
+message IncidentHotel {
+  string hotel = 1;
+  string categorie = 2;
+  string detail = 3;
+}
+
+message EvenementRecherche {
+  oneof evenement {
+    OffreAgence offre = 1;
+    IncidentHotel incident = 2;
+  }
+}
+
+message ConsulterOffreAgenceRequest {
+  string cle_offre = 1;
+}
+
+message ConsulterOffreAgenceResponse {
+  OffreAgence offre = 1;
+  string description = 2;
+  int64 version = 3;
+}
+
+message ReserverAgenceRequest {
+  string id_requete = 1;
+  string cle_offre = 2;
+  string date_arrivee = 3;
+  string date_depart = 4;
+  int32 personnes = 5;
+  string client_nom = 6;
+  string client_prenom = 7;
+}
+
+message ReserverAgenceResponse {
+  string reference = 1;
+  string statut = 2;
+  int64 montant_total_centimes = 3;
+  string devise = 4;
+}
+
+message AnnulerAgenceRequest {
+  string id_requete = 1;
+  string reference = 2;
+}
+
+message AnnulerAgenceResponse {
+  string reference = 1;
+  string statut = 2;
+}
