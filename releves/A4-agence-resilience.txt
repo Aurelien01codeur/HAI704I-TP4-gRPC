@@ -1,0 +1,69 @@
+=== A4-A5 : Service Agence (pool, deadlines, incidents, flux) ===
+2026-12-18T23:23:21+01:00
+commit 98ffbd826d6f01e15695f5cadacc2aada8e6dba9
+Author: aurelien01codeur <aureliensilga01@icloud.com>
+Date:   Fri Dec 18 22:31:53 2026 +0100
+
+    fix(A3-A4): authentification par intercepteur gRPC et garde-fou pool
+
+ .../hai704i/agence/HotelClientPool.java            |  72 ++++++++++++++
+ .../hai704i/hotel/AgenceAuthInterceptor.java       |  58 +++++++++++
+ .../hai704i/hotel/HotelGrpcService.java            | 109 +++++++++++----------
+ 3 files changed, 185 insertions(+), 54 deletions(-)
+
+commit 6364bfca02350707f8326eb272e2edf175442e38
+Author: aurelien01codeur <aureliensilga01@icloud.com>
+Date:   Fri Dec 18 22:32:22 2026 +0100
+
+    chore(A4): ajout pom, configuration et point d'entree agence
+
+ agence/pom.xml                                     | 36 ++++++++++++++++++++++
+ .../hai704i/agence/AgenceApplication.java          | 13 ++++++++
+ .../hai704i/agence/AgenceProperties.java           | 14 +++++++++
+ .../hai704i/agence/AgenceRechercheService.java     | 32 +++++++++++++++++++
+ agence/src/main/resources/application.yml          | 17 ++++++++++
+ pom.xml                                            |  1 +
+ 6 files changed, 113 insertions(+)
+
+commit 1ab76ea28631c950e63936af704d4d8fd340684d
+Author: aurelien01codeur <aureliensilga01@icloud.com>
+Date:   Fri Dec 18 22:52:23 2026 +0100
+
+    feat(A4-A5): finaliser contrat agence.proto, flux serveur et routage
+
+ agence/pom.xml                                     |  18 ++
+ .../hai704i/agence/AgenceGrpcService.java          | 203 +++++++++++++++++++++
+ .../hai704i/agence/AgenceReservationService.java   |  27 +++
+ .../src/main/proto/hai704i/agence/v1/agence.proto  |  86 +++++++++
+ 4 files changed, 334 insertions(+)
+/home/etudiant/HAI704I-TP4-gRPC/repo/agence/src/main/java/fr/umontpellier/hai704i/agence/AgenceGrpcService.java:19:    private final Map<String, String> indexHotelsParReference = new ConcurrentHashMap<>();
+/home/etudiant/HAI704I-TP4-gRPC/repo/agence/src/main/java/fr/umontpellier/hai704i/agence/AgenceGrpcService.java:44:            if (Context.current().isCancelled()) {
+/home/etudiant/HAI704I-TP4-gRPC/repo/agence/src/main/java/fr/umontpellier/hai704i/agence/AgenceGrpcService.java:50:                    if (Context.current().isCancelled()) {
+/home/etudiant/HAI704I-TP4-gRPC/repo/agence/src/main/java/fr/umontpellier/hai704i/agence/AgenceGrpcService.java:72:                HotelClientPool.Incident inc = pool.traduireErreur(nomHotel, e);
+/home/etudiant/HAI704I-TP4-gRPC/repo/agence/src/main/java/fr/umontpellier/hai704i/agence/AgenceGrpcService.java:82:        if (!Context.current().isCancelled()) {
+/home/etudiant/HAI704I-TP4-gRPC/repo/agence/src/main/java/fr/umontpellier/hai704i/agence/AgenceGrpcService.java:120:            obs.onError(e.getStatus().withDescription(pool.traduireErreur(nomHotel, e).detail()).asRuntimeException());
+/home/etudiant/HAI704I-TP4-gRPC/repo/agence/src/main/java/fr/umontpellier/hai704i/agence/AgenceGrpcService.java:144:            indexHotelsParReference.put(resp.getReference(), nomHotel);
+/home/etudiant/HAI704I-TP4-gRPC/repo/agence/src/main/java/fr/umontpellier/hai704i/agence/AgenceGrpcService.java:153:            obs.onError(e.getStatus().withDescription(pool.traduireErreur(nomHotel, e).detail()).asRuntimeException());
+/home/etudiant/HAI704I-TP4-gRPC/repo/agence/src/main/java/fr/umontpellier/hai704i/agence/AgenceGrpcService.java:180:            obs.onError(e.getStatus().withDescription(pool.traduireErreur(nomHotel, e).detail()).asRuntimeException());
+/home/etudiant/HAI704I-TP4-gRPC/repo/agence/src/main/java/fr/umontpellier/hai704i/agence/AgenceGrpcService.java:190:        String connue = indexHotelsParReference.get(reference);
+/home/etudiant/HAI704I-TP4-gRPC/repo/agence/src/main/java/fr/umontpellier/hai704i/agence/AgenceRechercheService.java:27:                incidents.add(pool.traduireErreur(nomHotel, e));
+/home/etudiant/HAI704I-TP4-gRPC/repo/agence/src/main/java/fr/umontpellier/hai704i/agence/AgenceReservationService.java:25:        return pool.traduireErreur(nomHotel, e);
+/home/etudiant/HAI704I-TP4-gRPC/repo/agence/src/main/java/fr/umontpellier/hai704i/agence/HotelClientPool.java:44:                .withDeadlineAfter(props.deadlineMs(), TimeUnit.MILLISECONDS);
+/home/etudiant/HAI704I-TP4-gRPC/repo/agence/src/main/java/fr/umontpellier/hai704i/agence/HotelClientPool.java:47:    public Incident traduireErreur(String hotel, StatusRuntimeException e) {
+agence:
+  code: AG1
+  secret: secret-ag1-demo
+  deadline-ms: 1500
+  hotels:
+    - nom: H1
+      host: localhost
+      port: 9091
+    - nom: H2
+      host: localhost
+      port: 9092
+    - nom: H_LENT
+      host: localhost
+      port: 9093
+    - nom: H_ARRETE
+      host: localhost
+      port: 9099
