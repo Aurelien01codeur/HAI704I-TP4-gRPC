@@ -19,6 +19,7 @@
   <modules>
     <module>contrats</module>
     <module>hotel</module>
+    <module>agence</module>
   </modules>
 
   <properties>

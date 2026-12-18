@@ -1,0 +1,17 @@
+agence:
+  code: AG1
+  secret: secret-ag1-demo
+  deadline-ms: 1500
+  hotels:
+    - nom: H1
+      host: localhost
+      port: 9091
+    - nom: H2
+      host: localhost
+      port: 9092
+    - nom: H_LENT
+      host: localhost
+      port: 9093
+    - nom: H_ARRETE
+      host: localhost
+      port: 9099
