@@ -24,3 +24,7 @@ Architecture distribuée multi-processus en **Java 17**, **Maven 3.9**, **gRPC /
 - [ ] **A5** — Flux serveur de l'Agence et annulation
 - [ ] **A6** — Comparateur (CLI, multi-agences) et tests automatisés
 - [ ] **A7** — Évolution compatible du contrat
+
+## État d'avancement (A0–A1)
+- **A0 :** relevé `releves/A0-bonjour-grpc.txt` validé.
+- **A1 :** contrat `contrats/src/main/proto/hai704i/hotel/v1/hotel.proto` généré via `mvn -f pom.xml -pl contrats generate-sources` (parent multi-modules Spring Boot `4.1.3`).

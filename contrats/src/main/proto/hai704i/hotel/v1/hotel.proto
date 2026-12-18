@@ -1,0 +1,93 @@
+syntax = "proto3";
+
+package hai704i.hotel.v1;
+
+option java_multiple_files = true;
+option java_package = "fr.umontpellier.hai704i.hotel.contrat.v1";
+
+service HotelService {
+  rpc RechercherOffres(RechercherOffresRequest) returns (RechercherOffresResponse);
+  rpc ConsulterOffre(ConsulterOffreRequest) returns (ConsulterOffreResponse);
+  rpc TelechargerPhoto(TelechargerPhotoRequest) returns (stream MorceauPhoto);
+  rpc CreerReservation(CreerReservationRequest) returns (CreerReservationResponse);
+  rpc AnnulerReservation(AnnulerReservationRequest) returns (AnnulerReservationResponse);
+}
+
+message Sejour {
+  string date_arrivee = 1; // ISO-8601 YYYY-MM-DD
+  string date_depart = 2;  // ISO-8601 YYYY-MM-DD
+  int32 personnes = 3;
+}
+
+message Montant {
+  int64 centimes = 1;
+  string devise = 2; // ex. EUR
+}
+
+message RechercherOffresRequest {
+  string ville = 1;
+  Sejour sejour = 2;
+  optional int64 prix_max_centimes = 3;
+}
+
+message OffreResume {
+  string identifiant = 1;
+  string code_hotel = 2;
+  string nom_hotel = 3;
+  string ville = 4;
+  int32 etoiles = 5;
+  string type_chambre = 6;
+  int32 nombre_lits = 7;
+  Montant tarif_partenaire = 8;
+  bool photo_disponible = 9;
+}
+
+message RechercherOffresResponse {
+  repeated OffreResume offres = 1;
+}
+
+message ConsulterOffreRequest {
+  string identifiant = 1;
+}
+
+message ConsulterOffreResponse {
+  OffreResume offre = 1;
+  string description = 2;
+  int64 version = 3;
+}
+
+message TelechargerPhotoRequest {
+  string identifiant = 1;
+}
+
+message MorceauPhoto {
+  bytes contenu = 1;
+  string type_media = 2; // ex. image/jpeg
+  int32 index = 3;
+  bool dernier = 4;
+}
+
+message CreerReservationRequest {
+  string id_requete = 1;
+  string identifiant_offre = 2;
+  Sejour sejour = 3;
+  string client_nom = 4;
+  string client_prenom = 5;
+}
+
+message CreerReservationResponse {
+  string reference = 1;
+  string statut = 2;
+  Montant montant_total = 3;
+  int64 version = 4;
+}
+
+message AnnulerReservationRequest {
+  string id_requete = 1;
+  string reference = 2;
+}
+
+message AnnulerReservationResponse {
+  string reference = 1;
+  string statut = 2;
+}
