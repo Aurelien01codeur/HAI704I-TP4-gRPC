@@ -20,6 +20,7 @@
     <module>contrats</module>
     <module>hotel</module>
     <module>agence</module>
+    <module>comparateur</module>
   </modules>
 
   <properties>

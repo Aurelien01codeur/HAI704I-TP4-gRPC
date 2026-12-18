@@ -1,0 +1,49 @@
+package fr.umontpellier.hai704i.comparateur;
+
+import java.util.*;
+
+public class ComparateurCli {
+
+    public static void main(String[] args) {
+        List<ComparateurClient.AgenceCible> agences = List.of(
+                new ComparateurClient.AgenceCible("AG1", "localhost", 8081),
+                new ComparateurClient.AgenceCible("AG2", "localhost", 8082)
+        );
+        try (ComparateurClient client = new ComparateurClient(agences, 2500L);
+             Scanner sc = new Scanner(System.in)) {
+            boolean actif = true;
+            while (actif) {
+                System.out.println("\n1) Chercher  2) Reserver  0) Quitter");
+                String choix = sc.hasNextLine() ? sc.nextLine().trim() : "0";
+                switch (choix) {
+                    case "1" -> {
+                        System.out.print("Ville: "); String ville = sc.nextLine().trim();
+                        System.out.print("Arrivee (YYYY-MM-DD): "); String arr = sc.nextLine().trim();
+                        System.out.print("Depart (YYYY-MM-DD): "); String dep = sc.nextLine().trim();
+                        System.out.print("Personnes: "); int pers = Integer.parseInt(sc.nextLine().trim());
+                        List<OffreVue> classees = client.rechercherEnFlux(
+                                ville, arr, dep, pers,
+                                o -> System.out.printf("[FLUX] %s | %s | %s | %d cts%n", o.agence(), o.hotel(), o.cleOffre(), o.prixCentimes()),
+                                inc -> System.out.printf("[INCIDENT] %s : %s (%s)%n", inc.agence(), inc.categorie(), inc.detail())
+                        );
+                        System.out.println("--- Classement final par prix ---");
+                        classees.forEach(o -> System.out.printf("%s -> %d %s%n", o.cleOffre(), o.prixCentimes(), o.devise()));
+                    }
+                    case "2" -> {
+                        System.out.print("Cle offre: "); String cle = sc.nextLine().trim();
+                        System.out.print("Id requete: "); String reqId = sc.nextLine().trim();
+                        System.out.print("Arrivee: "); String arr = sc.nextLine().trim();
+                        System.out.print("Depart: "); String dep = sc.nextLine().trim();
+                        System.out.print("Personnes: "); int pers = Integer.parseInt(sc.nextLine().trim());
+                        System.out.print("Nom: "); String nom = sc.nextLine().trim();
+                        System.out.print("Prenom: "); String prenom = sc.nextLine().trim();
+                        String ref = client.reserver(cle, reqId, arr, dep, pers, nom, prenom);
+                        System.out.println("Reference : " + ref);
+                    }
+                    case "0" -> actif = false;
+                    default -> System.out.println("Choix invalide.");
+                }
+            }
+        }
+    }
+}
