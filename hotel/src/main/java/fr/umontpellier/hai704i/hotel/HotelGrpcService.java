@@ -6,8 +6,12 @@ import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -28,10 +32,7 @@ public class HotelGrpcService extends HotelServiceGrpc.HotelServiceImplBase {
                 .setEtoiles(props.etoiles())
                 .setTypeChambre("STANDARD")
                 .setNombreLits(2)
-                .setTarifPartenaire(Montant.newBuilder()
-                        .setCentimes(props.tarifBaseCentimes())
-                        .setDevise(props.devise())
-                        .build())
+                .setTarifPartenaire(Montant.newBuilder().setCentimes(props.tarifBaseCentimes()).setDevise(props.devise()))
                 .setPhotoDisponible(true)
                 .build();
         this.offres = Map.of(std.getIdentifiant(), std);
@@ -40,14 +41,10 @@ public class HotelGrpcService extends HotelServiceGrpc.HotelServiceImplBase {
     private HotelProperties.PartenaireConfig partenaireCourant(boolean ecriture) {
         HotelProperties.PartenaireConfig p = AgenceAuthInterceptor.PARTENAIRE_CTX.get();
         if (p == null) {
-            throw Status.UNAUTHENTICATED
-                    .withDescription("Contexte partenaire absent")
-                    .asRuntimeException();
+            throw Status.UNAUTHENTICATED.withDescription("Contexte partenaire absent").asRuntimeException();
         }
         if (ecriture && !p.autoriseReservation()) {
-            throw Status.PERMISSION_DENIED
-                    .withDescription("Agence non autorisee a reserver")
-                    .asRuntimeException();
+            throw Status.PERMISSION_DENIED.withDescription("Agence non autorisee a reserver").asRuntimeException();
         }
         return p;
     }
@@ -88,9 +85,8 @@ public class HotelGrpcService extends HotelServiceGrpc.HotelServiceImplBase {
                 obs.onError(Status.NOT_FOUND.withDescription("Offre introuvable : " + req.getIdentifiant()).asRuntimeException());
                 return;
             }
-            long tarif = tarifPartenaire(p);
             OffreResume adaptee = offre.toBuilder()
-                    .setTarifPartenaire(Montant.newBuilder().setCentimes(tarif).setDevise(props.devise()))
+                    .setTarifPartenaire(Montant.newBuilder().setCentimes(tarifPartenaire(p)).setDevise(props.devise()))
                     .build();
             obs.onNext(ConsulterOffreResponse.newBuilder()
                     .setOffre(adaptee)
@@ -134,5 +130,92 @@ public class HotelGrpcService extends HotelServiceGrpc.HotelServiceImplBase {
         } catch (RuntimeException e) {
             obs.onError(e);
         }
+    }
+
+    @Override
+    public void creerReservation(CreerReservationRequest req, StreamObserver<CreerReservationResponse> obs) {
+        try {
+            HotelProperties.PartenaireConfig p = partenaireCourant(true);
+            Sejour sejour = req.getSejour();
+            if (req.getIdRequete().isBlank() || req.getIdentifiantOffre().isBlank()
+                    || req.getClientNom().isBlank() || req.getClientPrenom().isBlank()
+                    || sejour.getDateArrivee().isBlank() || sejour.getDateDepart().isBlank()) {
+                obs.onError(Status.INVALID_ARGUMENT.withDescription("Champs obligatoires manquants").asRuntimeException());
+                return;
+            }
+            int personnes = Math.max(1, sejour.getPersonnes());
+            LocalDate arrivee, depart;
+            try {
+                arrivee = LocalDate.parse(sejour.getDateArrivee());
+                depart = LocalDate.parse(sejour.getDateDepart());
+            } catch (DateTimeParseException e) {
+                obs.onError(Status.INVALID_ARGUMENT.withDescription("Format de date attendu: YYYY-MM-DD").asRuntimeException());
+                return;
+            }
+            if (!depart.isAfter(arrivee)) {
+                obs.onError(Status.INVALID_ARGUMENT.withDescription("date_depart doit etre posterieure a date_arrivee").asRuntimeException());
+                return;
+            }
+            var existante = reservationRepo.findByCodeAgenceAndIdRequete(p.code(), req.getIdRequete());
+            if (existante.isPresent()) {
+                obs.onNext(toCreerResponse(existante.get()));
+                obs.onCompleted();
+                return;
+            }
+            OffreResume offre = offres.get(req.getIdentifiantOffre());
+            if (offre == null) {
+                obs.onError(Status.NOT_FOUND.withDescription("Offre introuvable : " + req.getIdentifiantOffre()).asRuntimeException());
+                return;
+            }
+            if (reservationRepo.existsChevauchement(offre.getIdentifiant(), arrivee, depart)) {
+                obs.onError(Status.FAILED_PRECONDITION.withDescription("Chevauchement de dates").asRuntimeException());
+                return;
+            }
+            long nuits = ChronoUnit.DAYS.between(arrivee, depart);
+            long montantTotal = tarifPartenaire(p) * nuits;
+            String ref = "RES-" + props.code() + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+            ReservationEntity saved = reservationRepo.save(new ReservationEntity(
+                    ref, p.code(), req.getIdRequete(), offre.getIdentifiant(),
+                    arrivee, depart, personnes, req.getClientNom(), req.getClientPrenom(),
+                    montantTotal, props.devise(), "CONFIRMEE"
+            ));
+            obs.onNext(toCreerResponse(saved));
+            obs.onCompleted();
+        } catch (RuntimeException e) {
+            obs.onError(e);
+        }
+    }
+
+    @Override
+    public void annulerReservation(AnnulerReservationRequest req, StreamObserver<AnnulerReservationResponse> obs) {
+        try {
+            HotelProperties.PartenaireConfig p = partenaireCourant(true);
+            ReservationEntity entity = reservationRepo.findByReference(req.getReference())
+                    .orElseThrow(() -> Status.NOT_FOUND.withDescription("Reservation introuvable").asRuntimeException());
+            if (!entity.getCodeAgence().equals(p.code())) {
+                obs.onError(Status.PERMISSION_DENIED.withDescription("Reservation d'une autre agence").asRuntimeException());
+                return;
+            }
+            if (!"ANNULEE".equals(entity.getStatut())) {
+                entity.setStatut("ANNULEE");
+                reservationRepo.save(entity);
+            }
+            obs.onNext(AnnulerReservationResponse.newBuilder()
+                    .setReference(entity.getReference())
+                    .setStatut(entity.getStatut())
+                    .build());
+            obs.onCompleted();
+        } catch (RuntimeException e) {
+            obs.onError(e);
+        }
+    }
+
+    private CreerReservationResponse toCreerResponse(ReservationEntity e) {
+        return CreerReservationResponse.newBuilder()
+                .setReference(e.getReference())
+                .setStatut(e.getStatut())
+                .setMontantTotal(Montant.newBuilder().setCentimes(e.getMontantCentimes()).setDevise(e.getDevise()))
+                .setVersion(1L)
+                .build();
     }
 }
