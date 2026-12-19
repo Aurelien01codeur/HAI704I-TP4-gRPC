@@ -65,3 +65,50 @@ hotel:
       secret: secret-ag2-demo
       pourcentage-tarif: 105
       autorise-reservation: true
+=== Capture A3 verification (2026-12-19T22:44:58+01:00) ===
+d1f834f docs: aligner README, compte-rendu et relevé A0 sur l'audit
+0592a11 docs(readme): completer architecture, build et limites
+09e0280 docs(compte-rendu): completer sections A2-A7 et synthese critique
+hotel/src/main/java/fr/umontpellier/hai704i/hotel/HotelGrpcService.java:159:            var existante = reservationRepo.findByCodeAgenceAndIdRequete(p.code(), req.getIdRequete());
+hotel/src/main/java/fr/umontpellier/hai704i/hotel/ReservationEntity.java:7:@Table(name = "reservations", uniqueConstraints = @UniqueConstraint(columnNames = {"code_agence", "id_requete"}))
+hotel/src/main/java/fr/umontpellier/hai704i/hotel/ReservationRepository.java:10:    Optional<ReservationEntity> findByCodeAgenceAndIdRequete(String codeAgence, String idRequete);
+hotel/src/main/resources/application.yml:10:    url: jdbc:h2:file:./data/hotel-${HOTEL_CODE:H1};AUTO_SERVER=FALSE
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< fr.umontpellier.hai704i:tp4-hotel >------------------
+[INFO] Building tp4-hotel 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ tp4-hotel ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ tp4-hotel ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ tp4-hotel ---
+[INFO] skip non existing resourceDirectory /home/etudiant/HAI704I-TP4-gRPC/repo/hotel/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ tp4-hotel ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ tp4-hotel ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running fr.umontpellier.hai704i.hotel.AgenceAuthInterceptorTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.111 s -- in fr.umontpellier.hai704i.hotel.AgenceAuthInterceptorTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.173 s
+[INFO] Finished at: 2026-12-19T22:45:03+01:00
+[INFO] ------------------------------------------------------------------------

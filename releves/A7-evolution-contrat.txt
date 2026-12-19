@@ -10,3 +10,94 @@ Effet agence existante : protobuf ignore les champs inconnus (unknown fields) sa
 - Ne jamais reutiliser ou modifier le numero d'un champ existant (utiliser reserved).
 - Ne jamais changer le type d'un champ de facon incompatible.
 - Ajouter uniquement des champs optionnels / nouveaux tags.
+=== Capture A7 contrat & tags (2026-12-19T22:45:08+01:00) ===
+1:syntax = "proto3";
+5:option java_multiple_files = true;
+6:option java_package = "fr.umontpellier.hai704i.hotel.contrat.v1";
+8:service HotelService {
+9:  rpc RechercherOffres(RechercherOffresRequest) returns (RechercherOffresResponse);
+10:  rpc ConsulterOffre(ConsulterOffreRequest) returns (ConsulterOffreResponse);
+11:  rpc TelechargerPhoto(TelechargerPhotoRequest) returns (stream MorceauPhoto);
+12:  rpc CreerReservation(CreerReservationRequest) returns (CreerReservationResponse);
+13:  rpc AnnulerReservation(AnnulerReservationRequest) returns (AnnulerReservationResponse);
+16:message Sejour {
+17:  string date_arrivee = 1; // ISO-8601 YYYY-MM-DD
+18:  string date_depart = 2;  // ISO-8601 YYYY-MM-DD
+19:  int32 personnes = 3;
+22:message Montant {
+23:  int64 centimes = 1;
+24:  string devise = 2; // ex. EUR
+27:message RechercherOffresRequest {
+28:  string ville = 1;
+29:  Sejour sejour = 2;
+30:  optional int64 prix_max_centimes = 3;
+33:message OffreResume {
+34:  string identifiant = 1;
+35:  string code_hotel = 2;
+36:  string nom_hotel = 3;
+37:  string ville = 4;
+38:  int32 etoiles = 5;
+39:  string type_chambre = 6;
+40:  int32 nombre_lits = 7;
+41:  Montant tarif_partenaire = 8;
+42:  bool photo_disponible = 9;
+43:  optional bool petit_dejeuner_inclus = 10;
+46:message RechercherOffresResponse {
+47:  repeated OffreResume offres = 1;
+50:message ConsulterOffreRequest {
+51:  string identifiant = 1;
+54:message ConsulterOffreResponse {
+55:  OffreResume offre = 1;
+56:  string description = 2;
+57:  int64 version = 3;
+60:message TelechargerPhotoRequest {
+61:  string identifiant = 1;
+64:message MorceauPhoto {
+65:  bytes contenu = 1;
+66:  string type_media = 2; // ex. image/jpeg
+67:  int32 index = 3;
+68:  bool dernier = 4;
+71:message CreerReservationRequest {
+72:  string id_requete = 1;
+73:  string identifiant_offre = 2;
+74:  Sejour sejour = 3;
+75:  string client_nom = 4;
+76:  string client_prenom = 5;
+79:message CreerReservationResponse {
+80:  string reference = 1;
+81:  string statut = 2;
+82:  Montant montant_total = 3;
+83:  int64 version = 4;
+86:message AnnulerReservationRequest {
+87:  string id_requete = 1;
+88:  string reference = 2;
+91:message AnnulerReservationResponse {
+92:  string reference = 1;
+93:  string statut = 2;
+contrats/target
+contrats/target/maven-status
+contrats/target/maven-status/maven-compiler-plugin
+contrats/target/maven-status/maven-compiler-plugin/compile
+contrats/target/maven-status/maven-compiler-plugin/compile/default-compile
+contrats/target/classes
+contrats/target/classes/fr
+contrats/target/classes/fr/umontpellier
+contrats/target/classes/fr/umontpellier/hai704i
+contrats/target/classes/hai704i
+contrats/target/classes/hai704i/hotel
+contrats/target/classes/hai704i/hotel/v1
+contrats/target/protobuf-maven-plugin
+contrats/target/protobuf-maven-plugin/generate
+contrats/target/protobuf-maven-plugin/generate/generate
+contrats/target/protobuf-maven-plugin/generate/generate/incremental-build-cache
+contrats/target/protobuf-maven-plugin/generate/generate/protoc
+contrats/target/protobuf-maven-plugin/generate/generate/archives
+contrats/target/protobuf-maven-plugin/generate/generate/artifacts
+contrats/target/maven-archiver
+contrats/target/maven-archiver/pom.properties
+contrats/target/generated-sources
+contrats/target/generated-sources/protobuf
+contrats/target/generated-sources/protobuf/fr
+contrats/target/generated-sources/protobuf/fr/umontpellier
+contrats/target/generated-sources/annotations
+contrats/target/tp4-contrats-0.1.0-SNAPSHOT.jar

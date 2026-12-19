@@ -65,8 +65,17 @@ public class HotelClientPool {
 
     @PreDestroy
     public void fermer() {
-        for (ManagedChannel ch : canaux.values()) {
-            ch.shutdownNow();
+        var channels = List.copyOf(canaux.values());
+        channels.forEach(ManagedChannel::shutdown);
+        for (ManagedChannel ch : channels) {
+            try {
+                if (!ch.awaitTermination(5, java.util.concurrent.TimeUnit.SECONDS)) {
+                    ch.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                ch.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
         }
     }
 }
