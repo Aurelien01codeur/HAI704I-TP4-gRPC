@@ -198,6 +198,12 @@ public class AgenceGrpcService extends AgenceServiceGrpc.AgenceServiceImplBase {
                 return candidat;
             }
         }
+        if (reference.startsWith("RES-")) {
+            String[] parts = reference.split("-", 3);
+            if (parts.length >= 2 && pool.nomsHotels().contains(parts[1])) {
+                return parts[1];
+            }
+        }
         return null;
     }
 }

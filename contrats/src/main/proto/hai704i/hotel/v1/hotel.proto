@@ -11,6 +11,7 @@ service HotelService {
   rpc TelechargerPhoto(TelechargerPhotoRequest) returns (stream MorceauPhoto);
   rpc CreerReservation(CreerReservationRequest) returns (CreerReservationResponse);
   rpc AnnulerReservation(AnnulerReservationRequest) returns (AnnulerReservationResponse);
+  rpc PublierDisponibilitesSaison(stream DisponibiliteSaisonItem) returns (PublierDisponibilitesResponse);
 }
 
 message Sejour {
@@ -91,4 +92,20 @@ message AnnulerReservationRequest {
 message AnnulerReservationResponse {
   string reference = 1;
   string statut = 2;
+}
+
+message DisponibiliteSaisonItem {
+  string code_hotel = 1;
+  string date_debut = 2;
+  string date_fin = 3;
+  string type_chambre = 4;
+  int32 chambres_disponibles = 5;
+  int64 tarif_centimes = 6;
+}
+
+message PublierDisponibilitesResponse {
+  string code_hotel = 1;
+  int32 lots_recus = 2;
+  int32 chambres_totales_publiees = 3;
+  string statut = 4;
 }

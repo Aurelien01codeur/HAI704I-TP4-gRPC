@@ -6,14 +6,14 @@ public class ComparateurCli {
 
     public static void main(String[] args) {
         List<ComparateurClient.AgenceCible> agences = List.of(
-                new ComparateurClient.AgenceCible("AG1", "localhost", 8081),
-                new ComparateurClient.AgenceCible("AG2", "localhost", 8082)
+                new ComparateurClient.AgenceCible("AG1", "localhost", 9090),
+                new ComparateurClient.AgenceCible("AG2", "localhost", 9090)
         );
         try (ComparateurClient client = new ComparateurClient(agences, 2500L);
              Scanner sc = new Scanner(System.in)) {
             boolean actif = true;
             while (actif) {
-                System.out.println("\n1) Chercher  2) Reserver  0) Quitter");
+                System.out.println("\n1) Chercher  2) Reserver  3) Consulter  0) Quitter");
                 String choix = sc.hasNextLine() ? sc.nextLine().trim() : "0";
                 switch (choix) {
                     case "1" -> {
@@ -39,6 +39,16 @@ public class ComparateurCli {
                         System.out.print("Prenom: "); String prenom = sc.nextLine().trim();
                         String ref = client.reserver(cle, reqId, arr, dep, pers, nom, prenom);
                         System.out.println("Reference : " + ref);
+                    }
+                    case "3" -> {
+                        System.out.print("Cle offre: "); String cle = sc.nextLine().trim();
+                        var resp = client.consulterOffre(cle);
+                        System.out.printf("Hotel: %s | Version: %d | Prix: %d %s | %s%n",
+                                resp.getOffre().getNomHotel(),
+                                resp.getVersion(),
+                                resp.getOffre().getPrixTotalCentimes(),
+                                resp.getOffre().getDevise(),
+                                resp.getDescription());
                     }
                     case "0" -> actif = false;
                     default -> System.out.println("Choix invalide.");

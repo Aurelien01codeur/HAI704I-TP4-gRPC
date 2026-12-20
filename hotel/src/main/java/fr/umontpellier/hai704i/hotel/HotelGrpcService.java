@@ -210,6 +210,57 @@ public class HotelGrpcService extends HotelServiceGrpc.HotelServiceImplBase {
         }
     }
 
+    @Override
+    public StreamObserver<DisponibiliteSaisonItem> publierDisponibilitesSaison(
+            StreamObserver<PublierDisponibilitesResponse> responseObserver) {
+        return new StreamObserver<>() {
+            private int lotsRecus = 0;
+            private int chambresTotales = 0;
+            private boolean erreur = false;
+
+            @Override
+            public void onNext(DisponibiliteSaisonItem item) {
+                if (erreur) {
+                    return;
+                }
+                if (item.getChambresDisponibles() < 0 || item.getTarifCentimes() < 0) {
+                    erreur = true;
+                    responseObserver.onError(Status.INVALID_ARGUMENT
+                            .withDescription("Chambres ou tarif negatif dans le flux saisonnier")
+                            .asRuntimeException());
+                    return;
+                }
+                lotsRecus++;
+                chambresTotales += item.getChambresDisponibles();
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                erreur = true;
+            }
+
+            @Override
+            public void onCompleted() {
+                if (erreur) {
+                    return;
+                }
+                if (lotsRecus == 0) {
+                    responseObserver.onError(Status.INVALID_ARGUMENT
+                            .withDescription("Flux saisonnier vide")
+                            .asRuntimeException());
+                    return;
+                }
+                responseObserver.onNext(PublierDisponibilitesResponse.newBuilder()
+                        .setCodeHotel(props.code())
+                        .setLotsRecus(lotsRecus)
+                        .setChambresTotalesPubliees(chambresTotales)
+                        .setStatut("PUBLIE")
+                        .build());
+                responseObserver.onCompleted();
+            }
+        };
+    }
+
     private CreerReservationResponse toCreerResponse(ReservationEntity e) {
         return CreerReservationResponse.newBuilder()
                 .setReference(e.getReference())

@@ -6,6 +6,11 @@ spring:
       port: ${HOTEL_GRPC_PORT:9091}
       reflection:
         enabled: true
+      ssl:
+        enabled: ${HOTEL_TLS_ENABLED:false}
+        key-store: ${HOTEL_TLS_KEYSTORE:}
+        key-store-password: ${HOTEL_TLS_KEYSTORE_PASSWORD:}
+        key-store-type: PKCS12
   datasource:
     url: jdbc:h2:file:./data/hotel-${HOTEL_CODE:H1};AUTO_SERVER=FALSE
     driver-class-name: org.h2.Driver

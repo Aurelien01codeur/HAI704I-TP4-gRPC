@@ -2,6 +2,7 @@ package fr.umontpellier.hai704i.comparateur;
 
 import fr.umontpellier.hai704i.agence.contrat.v1.*;
 import io.grpc.*;
+import io.grpc.stub.MetadataUtils;
 import io.grpc.stub.StreamObserver;
 import java.util.*;
 import java.util.concurrent.*;
@@ -15,6 +16,8 @@ public class ComparateurClient implements AutoCloseable {
     private final long deadlineMs;
     private final Map<String, ManagedChannel> canaux = new ConcurrentHashMap<>();
     private final Map<String, String> agenceParCleOffre = new ConcurrentHashMap<>();
+    private static final Metadata.Key<String> CORRELATION_ID =
+            Metadata.Key.of("x-correlation-id", Metadata.ASCII_STRING_MARSHALLER);
 
     public ComparateurClient(List<AgenceCible> agences, long deadlineMs) {
         this.agences = List.copyOf(agences);
@@ -37,7 +40,11 @@ public class ComparateurClient implements AutoCloseable {
             exec.submit(() -> {
                 try {
                     ManagedChannel ch = canalPour(cible);
+                    String corrId = java.util.UUID.randomUUID().toString().substring(0, 8);
+                    Metadata headers = new Metadata();
+                    headers.put(CORRELATION_ID, corrId);
                     AgenceServiceGrpc.AgenceServiceStub stub = AgenceServiceGrpc.newStub(ch)
+                            .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(headers))
                             .withDeadlineAfter(deadlineMs, TimeUnit.MILLISECONDS);
                     ChercherOffresRequest req = ChercherOffresRequest.newBuilder()
                             .setVille(ville)
@@ -124,6 +131,17 @@ public class ComparateurClient implements AutoCloseable {
                 .setClientPrenom(prenom)
                 .build());
         return resp.getReference();
+    }
+
+    public ConsulterOffreAgenceResponse consulterOffre(String cleOffre) {
+        String nomAgence = agenceParCleOffre.get(cleOffre);
+        AgenceCible cible = agences.stream().filter(a -> a.nom().equals(nomAgence)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Agence inconnue pour l'offre " + cleOffre));
+        AgenceServiceGrpc.AgenceServiceBlockingStub stub = AgenceServiceGrpc.newBlockingStub(canalPour(cible))
+                .withDeadlineAfter(deadlineMs, TimeUnit.MILLISECONDS);
+        return stub.consulterOffre(ConsulterOffreAgenceRequest.newBuilder()
+                .setCleOffre(cleOffre)
+                .build());
     }
 
     private ManagedChannel canalPour(AgenceCible cible) {

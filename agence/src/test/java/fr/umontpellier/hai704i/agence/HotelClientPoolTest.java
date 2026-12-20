@@ -11,7 +11,7 @@ class HotelClientPoolTest {
 
     @Test
     void traduitDeadlineExceededEnHotelLent() {
-        AgenceProperties props = new AgenceProperties("AG1", "secret-ag1-demo", 1500L, List.of());
+        AgenceProperties props = new AgenceProperties("AG1", "secret-ag1-demo", 1500L, List.of(), false, "", "");
         HotelClientPool pool = new HotelClientPool(props);
 
         HotelClientPool.Incident incident = pool.traduireErreur(

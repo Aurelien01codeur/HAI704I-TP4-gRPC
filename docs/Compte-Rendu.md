@@ -24,6 +24,7 @@ Système de réservation hôtelière distribué en **Java 17**, **Maven 3.9**, *
 | --- | --- | --- |
 | `x-agence-id` | Identifiant de l'agence partenaire | Associer l'appel à un tarif partenaire et vérifier l'appartenance |
 | `x-agence-secret` | Secret partagé | Authentifier l'appelant hors corps Protobuf (valeurs de démo en clair dans `application.yml` en local, à externaliser en production) |
+| `x-correlation-id` | Identifiant de corrélation | Tracer un même appel à travers comparateur, agence et hôtel (Bonus C) |
 
 ### A1.2.2 — Statuts gRPC côté hôtel
 | Situation réelle | Statut gRPC | Réaction attendue du client |
@@ -44,6 +45,16 @@ Système de réservation hôtelière distribué en **Java 17**, **Maven 3.9**, *
 - **A4–A5 (agence) :** `HotelClientPool` (canal par hôtel, `withDeadlineAfter`, `traduireErreur`, `@PreDestroy`), `agence.proto` (`ChercherOffresRequest` à champs aplatis), flux `EvenementRecherche`, `Context.current().isCancelled()`, trace dans `releves/A4-agence-resilience.txt`.
 - **A6 (comparateur) :** `ComparateurCli` découplé de gRPC et des contrats ; `<classifier>exec</classifier>` sur `spring-boot-maven-plugin` ; `mvn -f pom.xml test-compile test` en `BUILD SUCCESS` (`ComparateurInProcessTest` 1/1 sur serveur factice `AgenceService`).
 - **A7 (évolution) :** `optional bool petit_dejeuner_inclus = 10` sur `OffreResume`, reconstruction ciblée, analyse des cas cassants dans `releves/A7-evolution-contrat.txt`.
+
+### Bonus C — Corrélation et propagation des deadlines (`x-correlation-id`)
+- **Métadonnée ajoutée :** `x-correlation-id` généré côté `ComparateurClient`, propagé par `CorrelationContext` / `HotelClientPool` vers `hotel`, journalisé côté agence et hôtel (`CorrelationLogInterceptor`).
+- **Deadlines :** conservation du `Context` gRPC courant afin que la borne temporelle initiale reste visible (`deadlineRemainingMs`).
+- **Limites conservées :** transport en clair (`usePlaintext()`) et secrets de démonstration inchangés hors TLS.
+
+### Bonus D — TLS sur le maillon agence → hôtel
+- **Certificat / stores :** générés hors dépôt dans `/tmp/tp4-tls` (`hotel-keystore.p12`, `hotel-cert.pem`, `agence-truststore.p12`), couverts par `.gitignore` (`*.p12`, `*.pem`, `*.key`, `*.jks`) ; aucune clé privée versionnée.
+- **Activation opt-in :** configurée via variables d'environnement (`HOTEL_TLS_ENABLED`, `HOTEL_TLS_KEYSTORE`, `HOTEL_TLS_KEYSTORE_PASSWORD`) et propriétés `agence.tls-enabled` / `agence.truststore-path` afin de préserver le mode clair par défaut de la Partie A.
+- **Portée et limites :** TLS chiffre le canal et authentifie le serveur (`localhost` / `127.0.0.1`), mais ne remplace ni l'authentification agence (`x-agence-id` / `x-agence-secret`) ni l'autorisation métier ; un client en texte clair est refusé côté transport.
 
 ## 5. Synthèse, limites et actions avant remise
 - **Points forts :** séparation des modules, contrats typés, isolation des pannes partielles en flux, CLI découplée.
