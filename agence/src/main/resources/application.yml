@@ -1,3 +1,7 @@
+spring:
+  grpc:
+    server:
+      port: ${AGENCE_GRPC_PORT:9081}
 agence:
   code: AG1
   secret: secret-ag1-demo

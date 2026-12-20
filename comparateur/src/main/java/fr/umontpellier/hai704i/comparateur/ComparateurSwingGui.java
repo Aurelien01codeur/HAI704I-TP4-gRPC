@@ -35,9 +35,9 @@ public class ComparateurSwingGui extends JFrame {
     });
 
     private final JTextField agence1HostField = new JTextField("localhost", 10);
-    private final JSpinner agence1PortSpinner = new JSpinner(new SpinnerNumberModel(8081, 1, 65535, 1));
+    private final JSpinner agence1PortSpinner = new JSpinner(new SpinnerNumberModel((int) Integer.getInteger("ag1.port", 9081), 1, 65535, 1));
     private final JTextField agence2HostField = new JTextField("localhost", 10);
-    private final JSpinner agence2PortSpinner = new JSpinner(new SpinnerNumberModel(8082, 1, 65535, 1));
+    private final JSpinner agence2PortSpinner = new JSpinner(new SpinnerNumberModel((int) Integer.getInteger("ag2.port", 9082), 1, 65535, 1));
     private final JSpinner timeoutMsSpinner = new JSpinner(new SpinnerNumberModel(2500, 200, 30000, 100));
 
     private final JTextField destinationField = new JTextField("Montpellier", 14);
