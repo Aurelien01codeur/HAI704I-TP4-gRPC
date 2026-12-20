@@ -25,7 +25,7 @@ public class ComparateurCli {
                         System.out.print("Personnes: "); int pers = Integer.parseInt(sc.nextLine().trim());
                         List<OffreVue> classees = client.rechercherEnFlux(
                                 ville, arr, dep, pers,
-                                o -> System.out.printf("[FLUX] %s | %s | %s | %d cts%n", o.agence(), o.hotel(), o.cleOffre(), o.prixCentimes()),
+                                o -> System.out.printf("[FLUX] %s | %s | %s | %.2f %s (%d cts)%n", o.agence(), o.hotel(), o.cleOffre(), o.prixCentimes() / 100.0, o.devise(), o.prixCentimes()),
                                 inc -> System.out.printf("[INCIDENT] %s : %s (%s)%n", inc.agence(), inc.categorie(), inc.detail())
                         );
                         System.out.println("--- Classement final par prix ---");
