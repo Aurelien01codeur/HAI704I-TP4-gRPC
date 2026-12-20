@@ -206,4 +206,26 @@ public class AgenceGrpcService extends AgenceServiceGrpc.AgenceServiceImplBase {
         }
         return null;
     }
+
+    @Override
+    public void telechargerPhoto(
+            TelechargerPhotoAgenceRequest req,
+            StreamObserver<MorceauPhotoAgence> obs) {
+        if (Context.current().isCancelled()) {
+            obs.onError(Status.CANCELLED.withDescription("Flux annule").asRuntimeException());
+            return;
+        }
+        String cle = req.getCleOffre();
+        if (cle == null || cle.isBlank()) {
+            obs.onError(Status.INVALID_ARGUMENT.withDescription("cle_offre obligatoire").asRuntimeException());
+            return;
+        }
+        String nomHotel = indexHotelsParCle.get(cle);
+        if (nomHotel == null) {
+            obs.onError(Status.NOT_FOUND.withDescription("Cle d'offre inconnue : " + cle).asRuntimeException());
+            return;
+        }
+        String idHotel = extraireIdHotel(cle);
+        pool.telechargerPhoto(nomHotel, idHotel, obs);
+    }
 }

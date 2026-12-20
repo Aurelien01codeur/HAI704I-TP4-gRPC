@@ -83,3 +83,11 @@ Date:   Sat Dec 19 22:46:01 2026 +0100
  releves/A3-hotel-persistance-auth.txt              | 47 +++++++++++
  releves/A7-evolution-contrat.txt                   | 91 ++++++++++++++++++++++
  8 files changed, 255 insertions(+), 3 deletions(-)
+
+=== Preuve tests automatises A3/A4-A5/A7 (2026-12-20) ===
+ReservationIdempotencePersistenceTest: OK
+AgenceResilienceTest: OK
+ContratEvolutionTest: OK
+
+=== A2.3 relai photo agence/comparateur (2026-12-20) ===
+Build & tests (A3, A4/A5, A7): OK

@@ -164,4 +164,25 @@ public class ComparateurClient implements AutoCloseable {
             }
         }
     }
+
+    public java.nio.file.Path telechargerPhoto(String cleOffre, java.nio.file.Path destination) throws Exception {
+        String nomAgence = agenceParCleOffre.get(cleOffre);
+        AgenceCible cible = agences.stream().filter(a -> a.nom().equals(nomAgence)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Agence inconnue pour l'offre " + cleOffre));
+        AgenceServiceGrpc.AgenceServiceBlockingStub stub = AgenceServiceGrpc.newBlockingStub(canalPour(cible))
+                .withDeadlineAfter(deadlineMs, TimeUnit.MILLISECONDS);
+        java.util.Iterator<MorceauPhotoAgence> flux = stub.telechargerPhoto(
+                TelechargerPhotoAgenceRequest.newBuilder().setCleOffre(cleOffre).build()
+        );
+        if (destination.getParent() != null) {
+            java.nio.file.Files.createDirectories(destination.getParent());
+        }
+        try (java.io.OutputStream out = java.nio.file.Files.newOutputStream(destination)) {
+            while (flux.hasNext()) {
+                MorceauPhotoAgence m = flux.next();
+                m.getContenu().writeTo(out);
+            }
+        }
+        return destination;
+    }
 }

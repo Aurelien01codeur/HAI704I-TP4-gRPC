@@ -176,4 +176,71 @@ public class HotelClientPool {
             }
         }
     }
+
+    public void telechargerPhoto(
+            String nomHotel,
+            String identifiantOffreHotel,
+            io.grpc.stub.StreamObserver<fr.umontpellier.hai704i.agence.contrat.v1.MorceauPhotoAgence> clientObserver) {
+        ManagedChannel ch = canaux.get(nomHotel);
+        if (ch == null) {
+            clientObserver.onError(Status.NOT_FOUND
+                    .withDescription("Hotel inconnu: " + nomHotel)
+                    .asRuntimeException());
+            return;
+        }
+        Metadata headers = new Metadata();
+        headers.put(AGENCE_ID, props.code());
+        headers.put(AGENCE_SECRET, props.secret());
+        headers.put(CORRELATION_ID, CorrelationContext.currentOrGenerate());
+
+        fr.umontpellier.hai704i.hotel.contrat.v1.HotelServiceGrpc.HotelServiceStub asyncStub =
+                fr.umontpellier.hai704i.hotel.contrat.v1.HotelServiceGrpc.newStub(ch)
+                        .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(headers))
+                        .withDeadlineAfter(props.deadlineMs(), TimeUnit.MILLISECONDS);
+
+        fr.umontpellier.hai704i.hotel.contrat.v1.TelechargerPhotoRequest req =
+                fr.umontpellier.hai704i.hotel.contrat.v1.TelechargerPhotoRequest.newBuilder()
+                        .setIdentifiant(identifiantOffreHotel)
+                        .build();
+
+        asyncStub.telechargerPhoto(req, new io.grpc.stub.StreamObserver<>() {
+            @Override
+            public void onNext(fr.umontpellier.hai704i.hotel.contrat.v1.MorceauPhoto morceau) {
+                if (Context.current().isCancelled()) {
+                    return;
+                }
+                clientObserver.onNext(
+                        fr.umontpellier.hai704i.agence.contrat.v1.MorceauPhotoAgence.newBuilder()
+                                .setContenu(morceau.getContenu())
+                                .setTypeMedia(morceau.getTypeMedia())
+                                .setIndex(morceau.getIndex())
+                                .setDernier(morceau.getDernier())
+                                .build()
+                );
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                if (t instanceof StatusRuntimeException sre) {
+                    Incident inc = traduireErreur(nomHotel, sre);
+                    Status status = switch (inc.type()) {
+                        case HOTEL_ARRETE -> Status.UNAVAILABLE;
+                        case HOTEL_LENT -> Status.DEADLINE_EXCEEDED;
+                        case REFUS_METIER -> sre.getStatus();
+                        default -> Status.INTERNAL;
+                    };
+                    clientObserver.onError(status.withDescription(inc.detail()).asRuntimeException());
+                } else {
+                    clientObserver.onError(Status.INTERNAL.withDescription(t.getMessage()).asRuntimeException());
+                }
+            }
+
+            @Override
+            public void onCompleted() {
+                if (!Context.current().isCancelled()) {
+                    clientObserver.onCompleted();
+                }
+            }
+        });
+    }
 }

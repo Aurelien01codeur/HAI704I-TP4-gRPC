@@ -15,7 +15,7 @@ public class ComparateurCli {
              Scanner sc = new Scanner(System.in)) {
             boolean actif = true;
             while (actif) {
-                System.out.println("\n1) Chercher  2) Reserver  3) Consulter  0) Quitter");
+                System.out.println("\n1) Chercher  2) Reserver  3) Consulter  4) Photo  0) Quitter");
                 String choix = sc.hasNextLine() ? sc.nextLine().trim() : "0";
                 switch (choix) {
                     case "1" -> {
@@ -51,6 +51,17 @@ public class ComparateurCli {
                                 resp.getOffre().getPrixTotalCentimes(),
                                 resp.getOffre().getDevise(),
                                 resp.getDescription());
+                    }
+                    case "4" -> {
+                        System.out.print("Cle offre: ");
+                        String cle = sc.nextLine().trim();
+                        java.nio.file.Path out = java.nio.file.Path.of("/tmp/tp4-photo-" + System.currentTimeMillis() + ".bin");
+                        try {
+                            client.telechargerPhoto(cle, out);
+                            System.out.println("Photo enregistree: " + out + " (" + java.nio.file.Files.size(out) + " octets)");
+                        } catch (Exception e) {
+                            System.out.println("Erreur telechargement photo: " + e.getMessage());
+                        }
                     }
                     case "0" -> actif = false;
                     default -> System.out.println("Choix invalide.");

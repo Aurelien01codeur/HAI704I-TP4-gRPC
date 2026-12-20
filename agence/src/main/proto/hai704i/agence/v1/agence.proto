@@ -10,6 +10,7 @@ service AgenceService {
   rpc ConsulterOffre(ConsulterOffreAgenceRequest) returns (ConsulterOffreAgenceResponse);
   rpc Reserver(ReserverAgenceRequest) returns (ReserverAgenceResponse);
   rpc Annuler(AnnulerAgenceRequest) returns (AnnulerAgenceResponse);
+  rpc TelechargerPhoto(TelechargerPhotoAgenceRequest) returns (stream MorceauPhotoAgence);
 }
 
 message ChercherOffresRequest {
@@ -83,4 +84,15 @@ message AnnulerAgenceRequest {
 message AnnulerAgenceResponse {
   string reference = 1;
   string statut = 2;
+}
+
+message TelechargerPhotoAgenceRequest {
+  string cle_offre = 1;
+}
+
+message MorceauPhotoAgence {
+  bytes contenu = 1;
+  string type_media = 2;
+  int32 index = 3;
+  bool dernier = 4;
 }
