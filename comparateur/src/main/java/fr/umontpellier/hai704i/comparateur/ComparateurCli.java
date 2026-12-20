@@ -5,9 +5,11 @@ import java.util.*;
 public class ComparateurCli {
 
     public static void main(String[] args) {
+        int ag1Port = Integer.getInteger("ag1.port", Integer.parseInt(System.getenv().getOrDefault("AG1_PORT", "9090")));
+        int ag2Port = Integer.getInteger("ag2.port", Integer.parseInt(System.getenv().getOrDefault("AG2_PORT", "9095")));
         List<ComparateurClient.AgenceCible> agences = List.of(
-                new ComparateurClient.AgenceCible("AG1", "localhost", 9090),
-                new ComparateurClient.AgenceCible("AG2", "localhost", 9090)
+                new ComparateurClient.AgenceCible("AG1", "localhost", ag1Port),
+                new ComparateurClient.AgenceCible("AG2", "localhost", ag2Port)
         );
         try (ComparateurClient client = new ComparateurClient(agences, 2500L);
              Scanner sc = new Scanner(System.in)) {
@@ -27,7 +29,7 @@ public class ComparateurCli {
                                 inc -> System.out.printf("[INCIDENT] %s : %s (%s)%n", inc.agence(), inc.categorie(), inc.detail())
                         );
                         System.out.println("--- Classement final par prix ---");
-                        classees.forEach(o -> System.out.printf("%s -> %d %s%n", o.cleOffre(), o.prixCentimes(), o.devise()));
+                        classees.forEach(o -> System.out.printf("%s -> %.2f %s (%d cts)%n", o.cleOffre(), o.prixCentimes() / 100.0, o.devise(), o.prixCentimes()));
                     }
                     case "2" -> {
                         System.out.print("Cle offre: "); String cle = sc.nextLine().trim();
